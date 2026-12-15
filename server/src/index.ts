@@ -22,6 +22,7 @@ import { requestLogger } from './middleware/logger.middleware.js';
 import { allowedOriginsFor, createLocalOnlyGuard } from './middleware/local-only.middleware.js';
 import { initializeDatabase, closeDatabase } from './db/database.js';
 import { BambooHRSyncService } from './services/bamboohr-sync.service.js';
+import { runStartupSync } from './services/startup-sync.js';
 import { registerClientAssets } from './utils/client-assets.js';
 
 /** The only address the API listens on (see startServer). */
@@ -100,6 +101,20 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 /**
+ * Sync in the background once the server is listening (see startup-sync.ts for why it
+ * must not run first). Skipped until credentials are saved from the setup screen, which
+ * starts the first sync itself. The sync coordinator is shared, so the web app's Sync
+ * button shows this run as in progress.
+ */
+function startInitialSync(): void {
+  if (!isBambooHRConfigured()) {
+    console.warn('⚠️  BambooHR is not connected yet. Open the app to finish setup.');
+    return;
+  }
+  void runStartupSync(new BambooHRSyncService());
+}
+
+/**
  * Initialize database and start server
  */
 async function startServer(): Promise<void> {
@@ -108,38 +123,13 @@ async function startServer(): Promise<void> {
     console.info('📦 Initializing database...');
     await initializeDatabase();
 
-    // Perform initial sync from BambooHR (skipped until credentials are saved
-    // from the setup screen, which starts the first sync itself).
-    if (!isBambooHRConfigured()) {
-      console.warn('⚠️  BambooHR is not connected yet. Open the app to finish setup.');
-    } else {
-      console.info('🔄 Performing initial sync from BambooHR...');
-      const syncService = new BambooHRSyncService();
-      try {
-        const syncedCount = await syncService.syncApplications();
-        if (syncedCount === 0) {
-          const lastSync = syncService.getLastSync();
-          if (lastSync?.syncType === 'rate_limited') {
-            console.warn('⚠️  BambooHR API rate limit reached. Using cached local data.');
-            console.warn('Sync will be automatically retried on next manual sync.');
-          } else {
-            console.info(`✅ Initial sync complete: No new applications to sync`);
-          }
-        } else {
-          console.info(`✅ Initial sync complete: ${syncedCount} applications synced`);
-        }
-      } catch (syncError) {
-        console.warn('⚠️  Initial sync failed, but server will continue:', syncError);
-        console.warn('You can manually trigger sync via POST /api/sync');
-      }
-    }
-
     // Bind to loopback only: the API has no authentication and exposes applicant
     // PII, so it must not be reachable from other machines on the network.
     const server = app.listen(config.server.port, LOOPBACK_HOST, () => {
       console.info(`🚀 Server running on http://${LOOPBACK_HOST}:${config.server.port}`);
       console.info(`Environment: ${config.server.nodeEnv}`);
       console.info(`BambooHR subdomain: ${config.bambooHR.subdomain || '(not connected yet)'}`);
+      startInitialSync();
     });
 
     // Graceful shutdown
