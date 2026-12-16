@@ -68,6 +68,16 @@ test('spawns claude with a tight allowlist and job-scoped prompt', () => {
   assert.equal(typeof captured.cwd, 'string');
 });
 
+test('an empty id list starts nothing, rather than an unscoped run over the whole queue', () => {
+  const { service, captured } = makeService();
+  const res = service.start({ jobId: 45, applicationIds: [], total: 0, isRescore: false });
+
+  assert.equal(res.started, false);
+  assert.equal(res.nothingToScore, true);
+  assert.equal(res.status.running, false);
+  assert.equal(captured.command, undefined, 'no claude process is spawned');
+});
+
 test('re-score mode names the explicit IDs and overwrites, via the skill rubric', () => {
   const { service, captured } = makeService();
   const res = service.start({ jobId: 45, applicationIds: [101, 102] });

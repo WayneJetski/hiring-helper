@@ -27,7 +27,7 @@ Call `get_job_description` for the chosen `jobId`.
 ### 3. Get the work queue
 **Re-score mode:** if you were given an explicit list of application IDs to (re)score, score exactly those IDs — overwriting any existing score — and skip the rest of this step.
 
-Otherwise call `list_unscored_applicants` (omit `jobId` to use the current job, or pass the chosen `jobId`). This returns active applications with no score yet. If it's empty, report that everyone is scored and stop.
+Otherwise call `list_unscored_applicants` (omit `jobId` to use the current job, or pass the chosen `jobId`). This returns active applications with no score yet, leaving out candidates already rejected. If it's empty, report that everyone is scored and stop.
 
 Tell the user how many candidates you're about to score and confirm before scoring a large batch (say, more than ~15), since each one fetches a resume from BambooHR. (In an autonomous/headless run you won't get a reply — proceed.) If you were given a limit on how many to score in this run, score at most that many from the queue and stop; the app starts a fresh run for the rest, so scores don't drift over a long session.
 

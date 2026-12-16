@@ -70,7 +70,7 @@ export interface JobSummary {
   latestAppliedDate: string | null;
   hasPosting: boolean;
   postingUrl: string | null;
-  unscoredCount: number; // active applications with no AI score yet
+  unscoredCount: number; // active, unscored, not rejected: what "Score new applicants" would score
   isCriteriaConfirmed: boolean; // a person confirmed the scoring criteria
   isReadyToScore: boolean; // posting text exists and criteria are confirmed
   status: string | null; // BambooHR's label (Open, Draft, Filled, ...), or Closed once it left BambooHR
@@ -94,6 +94,8 @@ export interface ScoringStatus {
 export interface StartScoringResult {
   started: boolean;
   alreadyRunning?: boolean;
+  /** Nobody was left to score (for example, all were rejected), so no run started. */
+  nothingToScore?: boolean;
   status: ScoringStatus;
 }
 

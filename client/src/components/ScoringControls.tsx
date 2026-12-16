@@ -134,6 +134,12 @@ export function ScoringControls({
     try {
       setIsScoring(true);
       const result = await apiService.startScoring(jobId);
+      if (result.nothingToScore) {
+        // The count on the button was stale; refreshing it disables the button.
+        setIsScoring(false);
+        void onScoringCompleteRef.current();
+        return;
+      }
       setScoreStatus(result.status);
       startPolling();
     } catch (err) {
@@ -223,7 +229,7 @@ export function ScoringControls({
         className="score-button"
         data-help="score"
         onClick={() => void handleScore()}
-        disabled={isScoring || jobId === null || isBlocked}
+        disabled={isScoring || jobId === null || isBlocked || unscoredCount === 0}
         title={
           jobId === null
             ? 'Select a job to score its new applicants'
@@ -231,7 +237,9 @@ export function ScoringControls({
               ? CLOSED_JOB_SCORING_REASON
               : isBlocked
               ? 'Set up this job in Job settings before scoring'
-              : 'Score every applicant in this job who has no score yet'
+              : unscoredCount === 0
+              ? 'Nobody to score: everyone in this job is scored or already rejected'
+              : 'Score every applicant in this job who has no score yet and has not been rejected'
         }
       >
         {isScoring ? (

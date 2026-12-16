@@ -215,7 +215,7 @@ export function registerReadTools(server: McpServer, deps: McpDeps): void {
     {
       title: 'List unscored applicants',
       description:
-        'List active applications that do not yet have an AI score. This is the work queue for scoring. ' +
+        'List active applications that do not yet have an AI score, leaving out candidates already rejected or marked Duplicate. This is the work queue for scoring. ' +
         'When jobId is omitted, scoped to the current job (most recent activity); the resolved jobId is returned.',
       inputSchema: {
         jobId: z

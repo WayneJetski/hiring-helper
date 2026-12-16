@@ -18,6 +18,7 @@ import { ResumeParserService } from './resume-parser.service.js';
 import type { FlagFilter, ScoreFilter } from '../repositories/ai-filters.js';
 import { isClosedJobStatus } from './job-status.js';
 import { getJobReadiness } from '../scoring/job-readiness.js';
+import { buildAwaitingScoreCondition } from '../scoring/scoring-queue.js';
 import type { ApplicantListItem, ApplicantDetail } from '../types/bamboohr.types.js';
 
 const DEFAULT_PAGE = 1;
@@ -64,7 +65,7 @@ export interface JobSummary {
   latestAppliedDate: string | null;
   hasPosting: boolean;
   postingUrl: string | null;
-  /** Active applications with no AI score yet. */
+  /** Applications "Score new applicants" would score: active, unscored, not rejected. */
   unscoredCount: number;
   /** A person has confirmed this job's scoring criteria. */
   isCriteriaConfirmed: boolean;
@@ -397,12 +398,14 @@ export class ApplicantQueryService {
   }
 
   /**
-   * Find active applications that do not yet have an AI score.
-   * This is the work queue Claude pulls from when scoring candidates.
+   * Find active applications that do not yet have an AI score and have not been
+   * rejected (see scoring-queue.ts). This is the work queue Claude pulls from
+   * when scoring candidates.
    * @param jobId - Optional: restrict to a single job posting.
    */
   findUnscoredApplicants(jobId?: number): UnscoredApplicant[] {
     const db = getDatabase();
+    const awaitingScore = buildAwaitingScoreCondition();
     const jobFilter = jobId !== undefined ? 'AND a.job_id = ?' : '';
     const query = `
       SELECT a.id AS application_id,
@@ -414,15 +417,15 @@ export class ApplicantQueryService {
       FROM applications a
       INNER JOIN applicants ap ON a.applicant_id = ap.id
       LEFT JOIN jobs j ON a.job_id = j.id
-      LEFT JOIN application_scores s ON s.application_id = a.id
-      WHERE s.score IS NULL AND a.active = 1 ${jobFilter}
+      WHERE ${awaitingScore.sql} ${jobFilter}
       ORDER BY a.applied_date DESC
     `;
 
-    const params = jobId !== undefined ? [jobId] : [];
+    const params: (string | number)[] =
+      jobId !== undefined ? [...awaitingScore.params, jobId] : awaitingScore.params;
     const rows = db
       .prepare<
-        number[],
+        (string | number)[],
         {
           application_id: number;
           first_name: string;
@@ -448,6 +451,7 @@ export class ApplicantQueryService {
    */
   listJobs(): JobSummary[] {
     const db = getDatabase();
+    const awaitingScore = buildAwaitingScoreCondition();
     const query = `
       SELECT j.id,
              j.title,
@@ -456,19 +460,18 @@ export class ApplicantQueryService {
              j.criteria_confirmed_at,
              COUNT(a.id) AS application_count,
              SUM(CASE WHEN a.active = 1 THEN 1 ELSE 0 END) AS active_count,
-             SUM(CASE WHEN a.active = 1 AND s.score IS NULL THEN 1 ELSE 0 END) AS unscored_count,
+             SUM(CASE WHEN ${awaitingScore.sql} THEN 1 ELSE 0 END) AS unscored_count,
              MAX(a.applied_date) AS latest_applied_date,
              CASE WHEN j.description IS NOT NULL AND length(j.description) > 0 THEN 1 ELSE 0 END AS has_posting
       FROM jobs j
       LEFT JOIN applications a ON a.job_id = j.id
-      LEFT JOIN application_scores s ON s.application_id = a.id
       GROUP BY j.id
       ORDER BY latest_applied_date DESC
     `;
 
     const rows = db
       .prepare<
-        [],
+        string[],
         {
           id: number;
           title: string;
@@ -482,7 +485,7 @@ export class ApplicantQueryService {
           has_posting: number;
         }
       >(query)
-      .all();
+      .all(...awaitingScore.params);
 
     const jobs = rows.map((row): JobSummary => {
       const readiness = getJobReadiness({
