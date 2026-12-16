@@ -61,7 +61,7 @@ npx @modelcontextprotocol/inspector npm --silent run mcp --workspace=server
 | `get_resume_text` | Fetch + parse a candidate's resume to plain text (the main scoring input). |
 | `get_job_description` | The stored job posting text for a job (DB-first; falls back to `server/data/job-descriptions/*.txt`). |
 | `list_statuses` | The hiring pipeline statuses (id + label). |
-| `list_unscored_applicants` | Active applications with no score yet — the scoring work queue. **Scoped to the current job when `jobId` is omitted.** |
+| `list_unscored_applicants` | Active applications with no score yet, excluding candidates already rejected (including Duplicate) — the scoring work queue. **Scoped to the current job when `jobId` is omitted.** |
 | `get_sync_status` | The most recent BambooHR sync (timestamp, type, count). |
 | `save_evaluation` | **Write:** persist a 0-100 fit score (`confidence`) + per-area `areaScores` (must cover every evaluation area and add up to the score; a mismatch is rejected) + written summary for an application. |
 | `save_job_posting` | **Write:** store the posting text (+ optional URL) for a job. Read back by `get_job_description` / `evaluate_candidate`; survives BambooHR syncs. |

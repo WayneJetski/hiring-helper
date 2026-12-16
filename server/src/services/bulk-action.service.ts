@@ -18,6 +18,7 @@ import {
 } from '../repositories/applications.repository.js';
 import { ApplicationStatesRepository } from '../repositories/application-states.repository.js';
 import { JobsRepository } from '../repositories/jobs.repository.js';
+import { DUPLICATE_STATUS_LABEL, REJECTION_STATUSES } from './rejection-statuses.js';
 
 /** Number of matching candidates included in a preview sample. */
 const PREVIEW_SAMPLE_SIZE = 10;
@@ -52,21 +53,6 @@ export interface DuplicatePreviewResult {
   rejectCount: number;
   groups: DuplicateGroup[];
 }
-
-const DUPLICATE_STATUS_LABEL = 'Duplicate';
-
-/** Terminal/decided statuses — a candidate here has already been screened out. */
-const REJECTION_STATUSES = new Set<string>([
-  'Not a Fit',
-  'P&C to Reject',
-  'Wrong Geographical Location',
-  'Lacking Skill(s)/Qualification(s)',
-  'Over Qualified',
-  'Duplicate',
-  'Never Replied',
-  'Removed themselves from process',
-  'Accepted another Role',
-]);
 
 /** Unreviewed early stages — the only applications the cleanup will reject. */
 const REVIEWABLE_STATUSES = new Set<string>(['New', 'Reviewed', 'Bench']);

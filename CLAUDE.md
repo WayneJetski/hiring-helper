@@ -130,6 +130,8 @@ Claude reads a candidate (`get_resume_text`, `get_job_description`), assesses fi
 
 **Desired-pay flags are app-owned.** `redFlags.salaryLow`/`salaryHigh` (`SalaryFlagSetting`: `enabled`, `penalty`, yearly `threshold`) are off until a threshold is entered and are not in the rubric. `saveEvaluation` derives `salary-low`/`salary-high` from `applications.desired_salary` with `deriveSalaryFlags` (`scoring/salary.ts`, which also owns `parseSalary`) and rewrites stored salary flags via `reconcileSalaryFlags` (a check that is off leaves existing flags alone). The same penalty slider applies.
 
+**Scoring queue (`scoring/scoring-queue.ts`).** "Score new applicants", the job's unscored count and `list_unscored_applicants` share one condition: active, no score, and a working (local) stage not in `REJECTION_STATUSES` (`services/rejection-statuses.ts`, also used by bulk actions). So rejecting or de-duplicating unscored candidates before scoring saves their tokens, even before the change is sent to BambooHR. Scoring one applicant from the row menu and Re-score still take anyone they are given.
+
 **Batched runs (`ScoringService`).** Ids are scored in batches of `SCORING_BATCH_SIZE` (12), one headless `claude -p` run after another, so each batch starts fresh and earlier résumés cannot anchor later scores. `POST /api/score` passes the unscored ids (`isRescore: false`); re-score passes its filtered ids. Progress, cancel and errors span the whole run (an error or cancel stops remaining batches). A start with no ids runs one session over the unscored queue.
 
 **Triggering scoring from the web.** "Score new applicants" (`POST /api/score`) spawns headless Claude Code (`claude -p`) in the repo root to run `/score-candidates` against the `hiring-helper` MCP.
