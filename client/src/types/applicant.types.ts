@@ -94,6 +94,8 @@ export interface ScoringStatus {
 export interface StartScoringResult {
   started: boolean;
   alreadyRunning?: boolean;
+  /** Nobody was left to score (for example, all were rejected), so no run started. */
+  nothingToScore?: boolean;
   status: ScoringStatus;
 }
 

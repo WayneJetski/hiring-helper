@@ -62,6 +62,8 @@ export interface ScoringStatus {
 export interface StartResult {
   started: boolean;
   alreadyRunning?: boolean;
+  /** An empty id list was given, so no run was started. */
+  nothingToScore?: boolean;
   status: ScoringStatus;
 }
 
@@ -101,7 +103,8 @@ export class ScoringService {
    * `applicationIds`, scores exactly those, in batches of SCORING_BATCH_SIZE run
    * one after another, each in a fresh Claude session; `isRescore` (default true)
    * says they may already have a score, which is then overwritten with the job's
-   * current rubric.
+   * current rubric. An empty `applicationIds` list starts nothing: without this
+   * guard it would fall through to an unscoped run over the whole queue.
    * Returns immediately; progress is tracked on `status` and polled via
    * getStatus(). Single-flight: a second call while running is a no-op.
    */
@@ -113,8 +116,11 @@ export class ScoringService {
     }
 
     const { jobId, applicationIds } = opts;
+    if (applicationIds !== undefined && applicationIds.length === 0) {
+      return { started: false, nothingToScore: true, status: this.getStatus() };
+    }
     const title = jobId ? this.jobsRepo.getById(jobId)?.title : undefined;
-    const batches = applicationIds && applicationIds.length > 0 ? chunkIds(applicationIds) : [];
+    const batches = applicationIds ? chunkIds(applicationIds) : [];
     this.runContext = { jobId, title, isRescore: opts.isRescore ?? true };
     this.batchCount = Math.max(batches.length, 1);
     this.pendingBatches = batches.slice(1);
