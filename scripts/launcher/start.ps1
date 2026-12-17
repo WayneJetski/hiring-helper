@@ -27,6 +27,10 @@ $BuildStamp = Join-Path $RuntimeDir 'build.stamp'
 # compiler is needed.
 $NodeDownloadLine = 'v22.x'
 $MinimumNodeMajor = 20
+# Newest Node line the pinned better-sqlite3 ships a prebuilt binary for. Anything
+# newer makes npm compile it from source, which fails. Raise this when
+# better-sqlite3 is bumped.
+$MaximumNodeMajor = 26
 
 function Write-Step([string]$Message) {
     Write-Host ''
@@ -63,7 +67,7 @@ function Get-NodeMajorVersion {
 
 function Test-NodeIsUsable {
     $major = Get-NodeMajorVersion
-    return ($major -ge $MinimumNodeMajor) -and ($major % 2 -eq 0)
+    return ($major -ge $MinimumNodeMajor) -and ($major -le $MaximumNodeMajor) -and ($major % 2 -eq 0)
 }
 
 function Install-LocalNode {

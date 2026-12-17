@@ -25,6 +25,9 @@ BUILD_STAMP="$RUNTIME_DIR/build.stamp"
 # lines only: better-sqlite3 ships prebuilt binaries for them, so no compiler is needed.
 NODE_DOWNLOAD_LINE="v22.x"
 MIN_NODE_MAJOR=20
+# Newest Node line the pinned better-sqlite3 ships a prebuilt binary for. Anything newer
+# makes npm compile it from source, which fails. Raise this when better-sqlite3 is bumped.
+MAX_NODE_MAJOR=26
 
 step() { printf '\n==> %s\n' "$1"; }
 have() { command -v "$1" >/dev/null 2>&1; }
@@ -49,7 +52,7 @@ node_is_usable() {
   have node || return 1
   local major
   major="$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null)" || return 1
-  [ "$major" -ge "$MIN_NODE_MAJOR" ] && [ $((major % 2)) -eq 0 ]
+  [ "$major" -ge "$MIN_NODE_MAJOR" ] && [ "$major" -le "$MAX_NODE_MAJOR" ] && [ $((major % 2)) -eq 0 ]
 }
 
 install_local_node() {
