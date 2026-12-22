@@ -85,7 +85,7 @@ test('composes the default rubric with every area, weight and flag', () => {
   assert.match(rubric, /Still studying \(`studying`\)/);
   assert.match(rubric, /Short tenures or gaps \(`tenure`\)/);
   // Location is off until a job names its place.
-  assert.match(rubric, /`name`, `studying`, `no_exp`, `tenure`/);
+  assert.match(rubric, /`name`, `studying`, `no_exp`, `tenure`, `mirrored`/);
   assert.equal(rubric.includes('**Location ('), false);
   assert.equal(rubric.includes('{{EVALUATION_FRAMEWORK}}'), false);
   // The job placeholders are left for the caller to substitute.
@@ -118,7 +118,7 @@ test('turned-off flags are left out of the rubric and the allowed-flags list', (
   const rubric = composeRubric(TEMPLATE, config);
   assert.equal(rubric.includes('**Location ('), false);
   assert.equal(rubric.includes('Still studying'), false);
-  assert.match(rubric, /pass only the flags from this list that clearly apply: `name`, `no_exp`, `tenure`\./);
+  assert.match(rubric, /pass only the flags from this list that clearly apply: `name`, `no_exp`, `tenure`, `mirrored`\./);
 });
 
 test('with every flag off, the rubric says so and asks for an empty flags list', () => {
@@ -129,6 +129,7 @@ test('with every flag off, the rubric says so and asks for an empty flags list',
     studying: { enabled: false, penalty: 'none' },
     noExperience: { enabled: false, penalty: 'none' },
     tenureGaps: { enabled: false, penalty: 'none' },
+    postingMirroring: { enabled: false, penalty: 'none' },
     salaryLow: { enabled: false, penalty: 'none', threshold: null },
     salaryHigh: { enabled: false, penalty: 'none', threshold: null },
   };
@@ -167,6 +168,29 @@ test('a stored configuration from before the tenure flag existed gets it switche
   delete older.redFlags.tenureGaps;
   const result = validateScoringConfig(older);
   assert.equal(result.ok && result.config.redFlags.tenureGaps.enabled, true);
+});
+
+test('the posting-mirroring flag needs real signs and spares ordinary tailoring', () => {
+  const rubric = composeRubric(TEMPLATE, DEFAULT_SCORING_CONFIG);
+  const rule = rubric.split('\n').find((line) => line.includes('(`mirrored`)')) ?? '';
+  assert.match(rule, /at least two of these signs together/);
+  assert.match(rule, /instructions addressed to an AI/);
+  assert.match(rule, /Do NOT flag ordinary tailoring/);
+  assert.match(rule, /non-native English, on its own/);
+  assert.match(rule, /quote one or two of the matching phrases/);
+});
+
+test('turning the posting-mirroring flag off removes it from the rubric', () => {
+  const config = cloneDefaultScoringConfig();
+  config.redFlags.postingMirroring.enabled = false;
+  assert.equal(composeRubric(TEMPLATE, config).includes('`mirrored`'), false);
+});
+
+test('a stored configuration from before the posting-mirroring flag existed gets it switched on without a penalty', () => {
+  const older = JSON.parse(JSON.stringify(DEFAULT_SCORING_CONFIG));
+  delete older.redFlags.postingMirroring;
+  const result = validateScoringConfig(older);
+  assert.deepEqual(result.ok && result.config.redFlags.postingMirroring, { enabled: true, penalty: 'none' });
 });
 
 test('text a user types cannot inject the job placeholders', () => {

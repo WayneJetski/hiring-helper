@@ -23,6 +23,7 @@ function validConfig(): ScoringConfig {
       studying: { enabled: true, penalty: 'none' },
       noExperience: { enabled: true, penalty: 'none' },
       tenureGaps: { enabled: true, penalty: 'none' },
+      postingMirroring: { enabled: true, penalty: 'none' },
       salaryLow: { enabled: false, penalty: 'none', threshold: null },
       salaryHigh: { enabled: false, penalty: 'none', threshold: null },
     },

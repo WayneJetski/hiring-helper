@@ -61,6 +61,12 @@ const FLAG_ROWS: Array<{ key: FlagKey; title: string; description: string }> = [
       'A pattern of short jobs, or unexplained gaps between jobs. Internships, placements and contract roles are not counted as short.',
   },
   {
+    key: 'postingMirroring',
+    title: 'Mirrors the job posting',
+    description:
+      'The résumé looks written from the job description (copied wording, keyword stuffing, claims with nothing behind them) to game screening. Normal tailoring is not flagged. Treat it as a prompt for a closer look, not as proof.',
+  },
+  {
     key: 'salaryLow',
     title: 'Desired pay too low',
     description:

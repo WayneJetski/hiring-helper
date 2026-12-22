@@ -19,7 +19,7 @@ async function main(): Promise<void> {
   const flag = process.argv[2];
   const ids = process.argv.slice(3).map(Number).filter((n) => !Number.isNaN(n));
   if (!flag || !isApplicationFlag(flag)) {
-    throw new Error(`First arg must be a valid flag (location|name|studying|no_exp|tenure); got "${flag}"`);
+    throw new Error(`First arg must be a valid flag (location|name|studying|no_exp|tenure|mirrored); got "${flag}"`);
   }
   if (ids.length === 0) {
     throw new Error('Provide at least one application id');

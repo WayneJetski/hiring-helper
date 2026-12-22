@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { applyFlagPenalties, DEALBREAKER_SCORE_CAP } from './flag-penalties.js';
 import { cloneDefaultScoringConfig, type FlagPenalty } from './scoring-config.js';
 
-function configWith(penalties: Partial<Record<'location' | 'studying' | 'tenureGaps' | 'noExperience' | 'nameCapitalization' | 'salaryLow' | 'salaryHigh', FlagPenalty>>) {
+function configWith(penalties: Partial<Record<'location' | 'studying' | 'tenureGaps' | 'postingMirroring' | 'noExperience' | 'nameCapitalization' | 'salaryLow' | 'salaryHigh', FlagPenalty>>) {
   const config = cloneDefaultScoringConfig();
   for (const [key, penalty] of Object.entries(penalties)) {
     const flag = config.redFlags[key as keyof typeof config.redFlags];
@@ -82,4 +82,10 @@ test('salary flags are penalized only when that check is on for the job', () => 
   config.redFlags.salaryHigh = { enabled: true, penalty: 'bit', threshold: 135000 };
   assert.equal(applyFlagPenalties(80, ['salary-low'], config).score, 65);
   assert.equal(applyFlagPenalties(80, ['salary-high'], config).score, 75);
+});
+
+test('the posting-mirroring flag lowers the score by its own penalty', () => {
+  const result = applyFlagPenalties(88, ['mirrored'], configWith({ postingMirroring: 'lot' }));
+  assert.equal(result.score, 73);
+  assert.deepEqual(result.appliedPenalties, [{ flag: 'mirrored', penalty: 'lot' }]);
 });

@@ -59,10 +59,10 @@ export function registerWriteTools(server: McpServer, deps: McpDeps): void {
           .optional()
           .describe('Questions to ask in a screening call'),
         flags: z
-          .array(z.enum(['studying', 'no_exp', 'name', 'location', 'tenure']))
+          .array(z.enum(['studying', 'no_exp', 'name', 'location', 'tenure', 'mirrored']))
           .optional()
           .describe(
-            "Flags observed, only from the list in the scoring instructions: 'name', 'location', 'studying', 'no_exp', 'tenure'. Include all that apply."
+            "Flags observed, only from the list in the scoring instructions: 'name', 'location', 'studying', 'no_exp', 'tenure', 'mirrored'. Include all that apply."
           ),
       },
     },

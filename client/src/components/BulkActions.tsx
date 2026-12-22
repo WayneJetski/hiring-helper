@@ -36,6 +36,7 @@ const FLAG_OPTIONS: { value: string; label: string }[] = [
   { value: 'studying', label: 'Studying' },
   { value: 'no_exp', label: 'No Exp' },
   { value: 'tenure', label: 'Tenure / Gaps' },
+  { value: 'mirrored', label: 'Mirrors Posting' },
   { value: 'salary-low', label: 'Salary Low' },
   { value: 'salary-high', label: 'Salary High' },
 ];

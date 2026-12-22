@@ -21,7 +21,7 @@ test('an unscored applicant shows a dash and says so in words', () => {
 });
 
 test('every flag the app can set has a label and an icon', () => {
-  for (const flag of ['location', 'name', 'studying', 'no_exp', 'tenure', 'salary-low', 'salary-high']) {
+  for (const flag of ['location', 'name', 'studying', 'no_exp', 'tenure', 'mirrored', 'salary-low', 'salary-high']) {
     assert.ok(FLAG_DISPLAY[flag]?.label && FLAG_DISPLAY[flag]?.icon, flag);
   }
 });

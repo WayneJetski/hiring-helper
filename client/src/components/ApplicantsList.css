@@ -345,6 +345,11 @@
   color: #00695c;
 }
 
+.flag-mirrored {
+  background: #fce4ec;
+  color: #ad1457;
+}
+
 .flag-salary-low {
   background: #fff8e1;
   color: #8d6e00;
