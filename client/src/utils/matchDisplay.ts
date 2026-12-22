@@ -31,6 +31,7 @@ export const FLAG_DISPLAY: Record<string, { icon: IconName; label: string }> = {
   studying: { icon: 'graduationCap', label: 'Studying' },
   no_exp: { icon: 'alertTriangle', label: 'No Exp' },
   tenure: { icon: 'clock', label: 'Tenure / Gaps' },
+  mirrored: { icon: 'clipboardList', label: 'Mirrors Posting' },
   'salary-low': { icon: 'trendingDown', label: 'Salary Low' },
   'salary-high': { icon: 'trendingUp', label: 'Salary High' },
 };

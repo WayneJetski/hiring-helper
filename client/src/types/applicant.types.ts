@@ -12,7 +12,7 @@ export interface ApplicantListItem {
   confidence?: number; // AI-generated confidence score (0-100)
   summaryBrief?: string; // one-paragraph AI summary shown under the name in the list
   applicantId?: number; // BambooHR's id for the person (its "candidate"), used to link into BambooHR
-  flags?: string[]; // triage flags: location | name | studying | no_exp | tenure | salary-low | salary-high
+  flags?: string[]; // triage flags: location | name | studying | no_exp | tenure | mirrored | salary-low | salary-high
 }
 
 export interface ApplicantAddress {
@@ -170,6 +170,7 @@ export interface ScoringConfig {
     studying: RedFlagSetting;
     noExperience: RedFlagSetting;
     tenureGaps: RedFlagSetting;
+    postingMirroring: RedFlagSetting;
     salaryLow: SalaryFlagSetting;
     salaryHigh: SalaryFlagSetting;
   };

@@ -27,6 +27,7 @@ const CONFIG_KEY_BY_FLAG: Partial<Record<ApplicationFlag, keyof ScoringConfig['r
   studying: 'studying',
   no_exp: 'noExperience',
   tenure: 'tenureGaps',
+  mirrored: 'postingMirroring',
   'salary-low': 'salaryLow',
   'salary-high': 'salaryHigh',
 };

@@ -6,4 +6,4 @@
  * job). Without an explicit model the headless CLI would inherit the caller's
  * default.
  */
-export const SCORING_MODEL = process.env.SCORING_MODEL || 'claude-sonnet-5-5';
+export const SCORING_MODEL = process.env.SCORING_MODEL || 'claude-sonnet-5-6';

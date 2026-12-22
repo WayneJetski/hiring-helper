@@ -318,7 +318,7 @@ export function buildCriteriaPrompt(
     '- Treat named tools, methods and employers as examples ("such as"), not requirements: a comparable tool or situation earns credit.',
     '- Keep the areas independent. Do not make several areas reward the same evidence (for example, working with product managers in three places), because one missing background would then cost points in each of them. Merge areas that look for the same thing.',
     '- Do not turn every bullet of the posting into its own area; group related requirements and weight the groups.',
-    '- Do NOT make areas for these, because they are handled separately as flags: location, name capitalization, being a student, lack of relevant experience, short job tenures or gaps.',
+    '- Do NOT make areas for these, because they are handled separately as flags: location, name capitalization, being a student, lack of relevant experience, short job tenures or gaps, a résumé that copies the posting.',
     '',
     'Here is an example of the expected shape and level of detail for a different role. Do not copy its areas; match its quality:',
     JSON.stringify(EXAMPLE_CRITERIA, null, 2),

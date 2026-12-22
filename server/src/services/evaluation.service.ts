@@ -29,7 +29,7 @@ export interface EvaluationInput {
   /** Points given to each evaluation area; must cover every area and add up to `confidence`.
    *  Ignored for a job still scored on a legacy hand-written rubric (its areas are not known). */
   areaScores?: AreaScoreInput[];
-  /** Flags this evaluation judged (name / location / studying / no_exp / tenure). When
+  /** Flags this evaluation judged (name / location / studying / no_exp / tenure / mirrored). When
    *  provided, replaces the scoring-managed flags but preserves answer-derived
    *  salary flags; when omitted, all existing flags are left untouched. */
   flags?: ApplicationFlag[];
@@ -127,7 +127,7 @@ export class EvaluationService {
     await this.scoresRepo.setScore(applicationId, score);
 
     // Update flags only when the caller provides them. Scoring owns the
-    // resume-judged flags (name/location/studying/no_exp/tenure) and replaces them, but
+    // resume-judged flags (name/location/studying/no_exp/tenure/mirrored) and replaces them, but
     // must PRESERVE the answer-derived salary flags — otherwise (re)scoring would
     // silently wipe them. Omitting `flags` leaves all existing flags untouched.
     // Salary flags this job checks are recomputed on every save (a changed

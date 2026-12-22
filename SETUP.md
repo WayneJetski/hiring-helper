@@ -49,7 +49,7 @@ BAMBOOHR_SUBDOMAIN=yourcompany
 2. Sign in once: on the app's setup page (the badge at the top right), choose **Sign in to Claude**. It opens your browser; tick **My company uses single sign-on (SSO)** first if that is how you sign in. (Or run `claude` in a terminal and follow the prompts.) The app shows who is signed in, and a banner above the scoring buttons while nobody is.
 3. Check it works: `claude --version` should print a version number.
 
-Scoring uses `claude-sonnet-5-5` by default. To change it, set `SCORING_MODEL` in `.env`. Scoring spends tokens on the logged-in Claude account.
+Scoring uses `claude-sonnet-5-6` by default. To change it, set `SCORING_MODEL` in `.env`. Scoring spends tokens on the logged-in Claude account.
 
 ## 4. Run
 

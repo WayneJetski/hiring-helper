@@ -30,6 +30,7 @@ const FLAG_LABELS: Record<string, string> = {
   studying: 'still studying',
   no_exp: 'no relevant experience',
   tenure: 'short tenures or gaps',
+  mirrored: 'résumé mirrors the job posting',
   'salary-low': 'low desired pay',
   'salary-high': 'high desired pay',
 };

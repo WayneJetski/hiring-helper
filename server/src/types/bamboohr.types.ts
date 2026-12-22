@@ -97,7 +97,7 @@ export interface ApplicantListItem {
   confidence?: number; // AI-generated confidence score (0-100)
   summaryBrief?: string; // one-paragraph AI summary shown under the name in the list
   applicantId?: number; // BambooHR's id for the person (its "candidate"), used to link into BambooHR
-  flags?: ApplicationFlag[]; // structured triage flags (location/name/studying/no_exp/tenure)
+  flags?: ApplicationFlag[]; // structured triage flags (location/name/studying/no_exp/tenure/mirrored)
 }
 
 export interface ApplicantDetail extends ApplicantListItem {
